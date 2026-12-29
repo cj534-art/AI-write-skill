@@ -1,0 +1,43 @@
+% Editable layout example. Replace the example content and rewire the paths.
+% Compile as a standalone figure with XeLaTeX. Put the caption in the thesis.
+\documentclass[tikz,border=3mm]{standalone}
+\usepackage[UTF8,scheme=plain,fontset=fandol]{ctex}
+\usetikzlibrary{arrows.meta,shapes.geometric}
+\definecolor{ink}{HTML}{1B3044}
+\definecolor{ocean}{HTML}{265B84}
+\definecolor{teal}{HTML}{09665C}
+\begin{document}
+\begin{tikzpicture}[
+  x=1mm,y=1mm,font=\sffamily\zihao{5},text=ink,
+  block/.style={draw=ink,fill=white,rounded corners=1mm,minimum height=11mm,
+    line width=.7pt,inner xsep=2.1mm,align=center},
+  worker/.style={block,draw=ocean,fill=white,minimum width=27mm},
+  flow/.style={draw=ink,line width=.8pt,-{Stealth[length=2.25mm,width=1.6mm]}},
+  branch/.style={font=\sffamily\zihao{-5},inner sep=1mm}
+]
+% The tinted area groups parallel work. Its border carries no process meaning.
+\fill[fill=blue!5!white,rounded corners=2mm] (34,-1) rectangle (73,51);
+\node[text=ocean,font=\sffamily\bfseries\zihao{5}] at (53.5,45.7) {独立编码};
+\node[block,minimum width=24mm] (input) at (12,21) {原始材料};
+\node[worker] (first) at (53.5,32) {编码员甲};
+\node[worker] (second) at (53.5,10) {编码员乙};
+\node[diamond,aspect=1.85,draw=ink,fill=ink!4,line width=.7pt,
+  align=center,inner sep=1.1mm,minimum width=35mm] (check) at (98,21) {结果一致？};
+\node[block,draw=teal,text=teal,fill=teal!7,minimum width=24mm] (final)
+  at (138,21) {确定编码};
+\node[block,minimum height=9mm] (review) at (98,0) {复核分歧};
+% A single split and a single merge. Every decision has two named exits.
+\coordinate (split) at (29,21);
+\coordinate (merge) at (74.5,21);
+\draw[ink,line width=.8pt] (input.east) -- (split);
+\foreach \person in {first,second}{
+  \draw[flow] (split) |- (\person.west);
+  \draw[ink,line width=.8pt] (\person.east) -| (merge);
+}
+\fill[ink] (split) circle (.52mm) (merge) circle (.52mm);
+\draw[flow] (merge) -- (check.west);
+\draw[flow] (check.east) -- node[branch,above] {是} (final.west);
+\draw[flow] (check.south) -- node[branch,right] {否} (review.north);
+\draw[flow] (review.east) -| (final.south);
+\end{tikzpicture}
+\end{document}

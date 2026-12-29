@@ -1,0 +1,52 @@
+% Worked example of a geometry-driven schematic. Distances in the drawing
+% are in mm. The two projected endpoints are computed from the same rays.
+\documentclass[tikz,border=3mm]{standalone}
+\usepackage[UTF8,scheme=plain,fontset=fandol]{ctex}
+\usetikzlibrary{arrows.meta,calc,decorations.markings}
+\definecolor{ink}{HTML}{1B3044}
+\definecolor{ocean}{HTML}{265B84}
+\definecolor{teal}{HTML}{09665C}
+\begin{document}
+\begin{tikzpicture}[
+ x=1mm,y=1mm,font=\sffamily\zihao{5},text=ink,
+ ray/.style={line width=.75pt,postaction={decorate},
+   decoration={markings,mark=at position .32 with {\arrow{Stealth[length=2.4mm]}},
+     mark=at position .79 with {\arrow{Stealth[length=2.4mm]}}}},
+ dimension/.style={ink!80,line width=.55pt,{Stealth[length=1.7mm]}-{Stealth[length=1.7mm]}},
+ object/.style={ink,line width=1.65pt,-{Stealth[length=3.3mm,width=3.3mm]}}
+]
+\def\leftdist{78}
+\def\rightdist{52}
+\pgfmathsetmacro{\scaleimage}{-\rightdist/\leftdist}
+\coordinate (O) at (0,0);
+\coordinate (A) at (-\leftdist,24);
+\coordinate (B) at (-\leftdist,-12);
+\coordinate (Ap) at ($(O)!\scaleimage!(A)$);
+\coordinate (Bp) at ($(O)!\scaleimage!(B)$);
+% Reference axis, screen and aperture
+\draw[ink!55,dash pattern=on 3mm off .8mm on .5mm off .8mm] (-84,0)--(58,0);
+\fill[ink] (-.75,1) rectangle (.75,27) (-.75,-1) rectangle (.75,-24);
+\fill[ink!14] (\rightdist,-24) rectangle (54,27);
+\draw[ink!70,line width=.6pt] (\rightdist,-24)--(\rightdist,27);
+\node at (-\leftdist,32) {物体};
+\node at (0,32) {小孔挡板};
+\node at (\rightdist,32) {成像屏};
+% Same endpoint letter before/after projection. Dashes survive grayscale.
+\draw[ray,ocean] (A)--(Ap);
+\draw[ray,teal,dashed] (B)--(Bp);
+\draw[object] (B)--(A);
+\draw[object] (Bp)--(Ap);
+\foreach \pt in {B,Bp}{\fill[ink] (\pt) circle (.8mm);}
+\node[left=1mm] at (A) {$A$};
+\node[left=1mm] at (B) {$B$};
+\node[right=2.2mm] at (Ap) {$A'$};
+\node[right=2.2mm] at (Bp) {$B'$};
+\node at (-4,5.4) {$O$};
+% Dimension lines are separated from the optical paths.
+\foreach \xx in {-\leftdist,0,\rightdist}{
+  \draw[ink!55,line width=.45pt] (\xx,-26)--(\xx,-34);
+}
+\draw[dimension] (-\leftdist,-31)--node[above=1mm] {物距 $u$} (0,-31);
+\draw[dimension] (0,-31)--node[above=1mm] {像距 $v$} (\rightdist,-31);
+\end{tikzpicture}
+\end{document}
